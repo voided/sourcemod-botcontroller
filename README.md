@@ -26,16 +26,16 @@ with your game directory. Packages include the x86 extensions in
 `addons/sourcemod/extensions/`, the x64 extensions in
 `addons/sourcemod/extensions/x64/`, and the existing `botcontroller.inc`.
 
-Local builds require AMBuild 2.2, a C++17 compiler, SourceMod with its
+Local builds require AMBuild 2.2, a C++17 compiler (Clang 18 or newer on Linux), SourceMod with its
 `hl2sdk-manifests`, `public/amtl`, and `sourcepawn` submodules initialized,
 Metamod:Source `1.12-dev`, and the selected HL2SDK branches (each in a
-`hl2sdk-<name>` directory). For example, with dependencies checked out under
+`hl2sdk-<name>` directory). For example, on Linux with dependencies checked out under
 `/path/to/deps`:
 
 ```sh
 mkdir build
 cd build
-python ../configure.py --enable-optimize \
+CC=clang CXX=clang++ python ../configure.py --enable-optimize \
   --sm-path=/path/to/deps/sourcemod \
   --mms-path=/path/to/deps/metamod-source \
   --hl2sdk-root=/path/to/deps
@@ -47,6 +47,10 @@ Use `--sdks="tf2 css"` to select particular engines or `--sdks=present` to
 build those installed locally.
 Use `--targets=x86` or `--targets=x86_64` for a single server architecture.
 On Linux, building both architectures requires the multilib toolchain.
+The Linux CI builds use Clang 22 and verify that the resulting dynamic exports
+do not collide with libstdc++ symbols (SourceMod's symbols warden). Run
+`python buildbot/verify_linux_symbols.py build/package` from the repository root
+to make the same check locally.
 Use `--version MAJOR.MINOR.PATCH[.BUILD]` to set the version reported by the
 extension, which defaults to `product.version`.
 The packaged engine-specific extensions and SourcePawn include are in
