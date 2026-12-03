@@ -26,6 +26,10 @@ def configure_compiler(cxx):
         cxx.defines += ['NDEBUG']
 
     if cxx.like('gcc'):
+        if cxx.target.platform == 'linux':
+            if cxx.family != 'clang' or cxx.version < 'clang-18':
+                raise ValueError('Linux extensions require Clang 18 or later to hide global new/delete operators.')
+            cxx.cxxflags += ['-fvisibility-global-new-delete=force-hidden']
         cxx.defines += ['HAVE_STDINT_H', 'typeof=__typeof__', '_FILE_OFFSET_BITS=64']
         cxx.cflags += ['-pipe', '-fPIC', '-fvisibility=hidden', '-fno-strict-aliasing']
         cxx.cxxflags += ['-std=c++17', '-fvisibility-inlines-hidden', '-Wno-register']
@@ -81,6 +85,7 @@ if (set(architectures) - set(ARCHITECTURES) or
 compilers = [builder.DetectCxx(target_arch=arch) for arch in architectures]
 for cxx in compilers:
     configure_compiler(cxx)
+# SDK discovery clones the compiler flags to build static libraries.
 SdkHelpers.findSdks(builder, compilers, sdk_selection)
 
 extensions = builder.Build('extension/AMBuilder', {
